@@ -1,18 +1,29 @@
 package orders
 
-import "context"
+import (
+	"log"
+	"net/http"
+
+	"github.com/dhanraz/ecom-api/internal/json"
+)
 
 type handler struct {
 	service Service
 }
 
-func newHandler(s *Service) *handler {
+func NewHandler(s Service) *handler {
 	return &handler{
 		service: s,
 	}
 }
 
-func (h *handler) ListOrders(ctx context.Context) []string {
-	orders := []string{"order1", "order2", "order3"}
-	return orders
+func (h *handler) ListOrders(w http.ResponseWriter, r *http.Request) {
+	orders, err := h.service.ListOrders(r.Context())
+	if err != nil {
+		log.Printf("error occured")
+		json.Write(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	json.Write(w, http.StatusOK, orders)
 }

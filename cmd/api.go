@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dhanraz/ecom-api/internal/products"
 	"github.com/dhanraz/ecom-api/internal/orders"
+	"github.com/dhanraz/ecom-api/internal/products"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 )
@@ -32,14 +32,18 @@ func (app *application) mount() http.Handler {
 		w.Write([]byte("all good"))
 	})
 
+	//register product handlers
 	productService := products.NewService()
 	productHandler := products.NewHandler(productService)
 	r.Get("/products", productHandler.ListProducts)
+
+	// register order handlers
+	orderService := orders.NewService()
+	orderHandler := orders.NewHandler(orderService)
+	r.Get("/orders", orderHandler.ListOrders)
+
 	return r
 }
-
-// register order handler
- orderHandler := orders.NewHandler()
 
 func (app *application) run(h http.Handler) error {
 	srv := &http.Server{
